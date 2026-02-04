@@ -11,3 +11,6 @@ Scripts and workflows used to process data, perform analyses, and generate the f
 ### data/
 
 Input datasets and intermediate data products necessary to reproduce the analyses and results.
+### Forest AGB growth rate
+
+The global 100-m  AGB growth rate can be viewed and explored at https://ee-zliu.projects.earthengine.app/view/gr-viewer-100m-v2
