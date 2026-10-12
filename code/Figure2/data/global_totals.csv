@@ -1,0 +1,2 @@
+metric,mean,ci90,unit,note
+agc_accumulation_2020,1.58,0.77,Pg C yr-1,"Global gross AGC accumulation in 2020 over all forest pixels (pixel-level run); source-coherent 90% CI. Printed in the Fig. 2 donut centre."

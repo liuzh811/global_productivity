@@ -1,0 +1,3 @@
+metric,mean,ci90,unit,note
+current_2020,303.42,34.98,Pg C,"Global trajectory-implied 2020 AGC stock over all forest pixels (pixel-level run); source-coherent 90% CI. Printed in the Fig. 3a donut centre."
+unrealized_max,123.75,33.51,Pg C,"Global maximum unrealized AGC over all forest pixels (pixel-level run); source-coherent 90% CI. Printed in the Fig. 3b donut centre."
