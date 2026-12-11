@@ -30,6 +30,19 @@ for p in PAR:
 NUM.update({f"b10_rmse_pct_plots_{k}": v[0] for k, v in w.items()}); NUM.update({f"b10_rmse_pct_noplots_{k}": v[1] for k, v in w.items()})
 NUM["noplot_vs_plot"] = ("with block-wise errors of %.0f%%, %.0f%% and %.0f%% of the mean for Amax, k and m, against %.0f%%, %.0f%% and %.0f%% in cells that have plots"
                          % (w["A"][1], w["k"][1], w["m"][1], w["A"][0], w["k"][0], w["m"][0]))
+# robust per-cell relative errors (median absolute, 75th percentile) -- the RMSE/mean figures are dominated by the long tails of k and m
+def medae(col, tgt):
+    r = 100 * np.abs(oof[col] - oof[tgt]) / np.abs(oof[tgt]); r = r[np.isfinite(r)]
+    return float(np.median(r)), float(np.percentile(r, 75))
+MEDAE = {}
+for s, k in KEY.items():
+    for p in PAR:
+        md, p75 = medae(f"oof_{p}_{s}", p); NUM[f"{k}_medae_pct_{PAR[p]}"] = md; NUM[f"{k}_p75ae_pct_{PAR[p]}"] = p75; MEDAE[(s, p)] = md
+for p in PAR:
+    for lab, key in (("plots", oof.n_field_3x3 > 0), ("noplots", oof.n_field_3x3 == 0)):
+        r = 100 * np.abs(oof.loc[key, f"oof_{p}_block10"] - oof.loc[key, p]) / np.abs(oof.loc[key, p]); NUM[f"b10_medae_pct_{lab}_{PAR[p]}"] = float(np.nanmedian(r))
+NUM["noplot_vs_plot"] = ("with median block-wise errors of %.0f%%, %.0f%% and %.0f%% of the fitted value for Amax, k and m, against %.0f%%, %.0f%% and %.0f%% in cells that have plots"
+                         % tuple(NUM[f"b10_medae_pct_{l}_{p}"] for l in ("noplots", "plots") for p in "Akm"))
 for k in ("flux_sd_block", "stock_sd_block", "unreal_sd_block"): NUM.setdefault(k, float("nan"))
 prev = os.path.join(OUT, "numbers.json")
 if os.path.exists(prev):
@@ -50,20 +63,20 @@ ax.set_xticks(x); ax.set_xticklabels([l for _, l in SCH], rotation=25, ha="right
 ax.set_title("(a) skill by cross-validation scheme", loc="left", fontsize=8); ax.legend(frameon=False, fontsize=7, ncol=3); ax.grid(axis="y", color="#e6e5e0", lw=0.6); ax.set_axisbelow(True)
 ax = fig.add_subplot(gs[0, 1])
 for i, p in enumerate(PAR):
-    vals = [float(ens[(ens.scheme == s) & (ens.target == p)].rel_rmse_pct.iloc[0]) for s, _ in SCH]
+    vals = [MEDAE[(s, p)] for s, _ in SCH]
     ax.bar(x + (i - 1) * wd, vals, wd, color=C[PAR[p]])
     ax.axhline(sig[p]["median_rel_sigma_E_pct"], color=C[PAR[p]], lw=1, ls="--")
-ax.text(len(SCH) - 0.5, max(sig[p]["median_rel_sigma_E_pct"] for p in PAR) + 1, "dashed: source-E σ (median)", ha="right", fontsize=7, color="#52514e")
-ax.set_xticks(x); ax.set_xticklabels([l for _, l in SCH], rotation=25, ha="right"); ax.set_ylabel("RMSE (% of mean)")
+ax.text(-0.45, ax.get_ylim()[1] * 0.97 if False else 78, "dashed: source-E σ (median per pixel)", ha="left", va="top", fontsize=7, color="#52514e")
+ax.set_xticks(x); ax.set_xticklabels([l for _, l in SCH], rotation=25, ha="right"); ax.set_ylabel("median |error| (% of fitted value)")
 ax.set_title("(b) error by scheme vs source-E σ", loc="left", fontsize=8); ax.grid(axis="y", color="#e6e5e0", lw=0.6); ax.set_axisbelow(True)
 # (c) distance to nearest plot
 ax = fig.add_subplot(gs[1, 0])
-db = st[(st.scheme == "block10") & (st.stratum_type == "dist_bin")]; order = ["<0.5", "0.5-1.5", "1.5-3", "3-6", ">6"]
-xx = np.arange(len(order))
+order = ["<0.5", "0.5-1.5", "1.5-3", "3-6", ">6"]; xx = np.arange(len(order))
 for i, p in enumerate(PAR):
-    d = db[db.target == p].set_index("stratum").reindex(order)
-    ax.bar(xx + (i - 1) * wd, d.rel_rmse_pct.values, wd, color=C[PAR[p]])
-ax.set_xticks(xx); ax.set_xticklabels(order); ax.set_xlabel("distance to nearest field plot (degrees)"); ax.set_ylabel("10°-block RMSE (% of mean)")
+    r = 100 * np.abs(oof[f"oof_{p}_block10"] - oof[p]) / np.abs(oof[p])
+    vals = [float(np.nanmedian(r[oof.dist_bin.astype(str) == o])) for o in order]
+    ax.bar(xx + (i - 1) * wd, vals, wd, color=C[PAR[p]])
+ax.set_xticks(xx); ax.set_xticklabels(order); ax.set_xlabel("distance to nearest field plot (degrees)"); ax.set_ylabel("10°-block median |error| (%)")
 ax.set_title("(c) block error vs distance to plots", loc="left", fontsize=8); ax.grid(axis="y", color="#e6e5e0", lw=0.6); ax.set_axisbelow(True)
 # (d) residual map Amax block10
 ax = fig.add_subplot(gs[1, 1])
