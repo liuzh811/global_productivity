@@ -46,3 +46,7 @@ curve-parameter layers are available from the corresponding author on request.
 1. `01` baseline fit (R) → 1° parameter table → `02` downscaling → 100-m parameter maps and σ maps.
 2. `03` growth rates, accumulation, potentials; `resum_engine.py` → uncertainty tables.
 3. `06` main figures from the summary tables.
+
+## Declaration of generative AI use
+
+Generative artificial intelligence (AI) tools were used solely to assist with code syntax checking and structural refinement. The underlying scientific methodology, analytical framework, and code implementation were developed by the authors. All AI-assisted modifications were critically reviewed and verified by the authors to ensure correctness and consistency with the intended analytical procedures. The authors retain full responsibility for the final code, scientific analyses, and interpretation of the results.
